@@ -1,12 +1,6 @@
-from fastapi import FastAPI
-from .database import engine
-from .models.book import Base
-
-Base.metadata.create_all(bind=engine)
-
-app = FastAPI()
+from .database import engine, Base
 
 
-@app.get("/")
-def read_root():
-    return {"message": "Welcome to the Book API"}
+async def create_tables():
+    async with engine.begin() as conn:
+        await conn.run_sync(Base.metadata.create_all)
